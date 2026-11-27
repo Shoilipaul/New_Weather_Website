@@ -3,7 +3,7 @@
 
 // We will put our real API Gateway URL here later.
 
-const API_URL = "http://api.weatherapi.com/v1/current.json?key=cb6538f8a8fc4df1be492634250201&q=India&aqi=yes";
+const API_URL = "https://api.weatherapi.com/v1/current.json?key=7a4b9c8baaea4592be2130837262711&q=London&aqi=yes";
 
 fetch(API_URL)
   .then(response => {
