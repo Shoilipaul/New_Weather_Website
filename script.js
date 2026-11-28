@@ -1,6 +1,6 @@
 
 
-const API_URL = "https://3h1m9t2mwe.execute-api.us-east-1.amazonaws.com/weather";
+const API_URL = "https://3h1m9t2mwe.execute-api.us-east-1.amazonaws.com/weather/weatherdata";
 
 
 // HTML Elements
