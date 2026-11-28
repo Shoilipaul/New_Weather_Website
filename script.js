@@ -107,7 +107,7 @@ function displayWeather(data) {
 
 
     // Show Weather Section
-    weatherSection.style.display = "";
+    weatherSection.style.display = "block";
 }
 
 
@@ -123,7 +123,7 @@ async function getWeather() {
         return;
     }
 
-    loading.style.display = "";
+    loading.style.display = "block";
     errorMessage.style.display = "none";
 
     weatherButton.disabled = true;
@@ -186,7 +186,7 @@ async function getWeather() {
 function showError(message) {
 
     errorMessage.textContent = message;
-    errorMessage.style.display = "";
+    errorMessage.style.display = "block";
 
 }
 
