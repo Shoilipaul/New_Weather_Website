@@ -1,425 +1,208 @@
 
-// AWS API Gateway URL
 
-// We will put our real API Gateway URL here later.
-
-const API_URL = "https://api.weatherapi.com/v1/current.json?key=7a4b9c8baaea4592be2130837262711&q=India&aqi=yes";
-
-fetch(API_URL)
-  .then(response => {
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
-    }
-    return response.json(); 
-  })
-  .then(result => {
-    console.log("Weather Data:", result);
-  })
-  .catch(error => {
-    console.error("Fetch Error:", error);
-  });
-
-// Get HTML elements
-
-const locationInput =
-    document.getElementById("locationInput");
-
-const weatherButton =
-    document.getElementById("weatherButton");
-
-const loading =
-    document.getElementById("loading");
-
-const errorMessage =
-    document.getElementById("errorMessage");
-
-const weatherSection =
-    document.getElementById("weatherSection");
+const API_URL = "https://3h1m9t2mwe.execute-api.us-east-1.amazonaws.com/weather";
 
 
-// Button Click
+// HTML Elements
+const locationInput = document.getElementById("locationInput");
+const weatherButton = document.getElementById("weatherButton");
 
-weatherButton.addEventListener(
-    "click",
-    getWeather
+const loading = document.getElementById("loading");
+const errorMessage = document.getElementById("errorMessage");
+const weatherSection = document.getElementById("weatherSection");
+
+
+// Additional information elements
+const conditionElement = document.createElement("p");
+conditionElement.id = "weatherCondition";
+
+const updatedElement = document.createElement("small");
+updatedElement.id = "lastUpdated";
+
+document.getElementById("countryName")
+    .insertAdjacentElement("afterend", conditionElement);
+
+conditionElement.insertAdjacentElement(
+    "afterend",
+    updatedElement
 );
 
 
-// Also allow pressing Enter
+// Initial Settings
+loading.style.display = "none";
+errorMessage.style.display = "none";
+weatherSection.style.display = "none";
 
-locationInput.addEventListener(
-    "keypress",
-    function(event) {
 
-        if (event.key === "Enter") {
+// DISPLAY VALUE
 
-            getWeather();
+function displayValue(value) {
 
-        }
-
-    }
-);
-
-
-// Main Weather Function
-
-async function getWeather() {
-
-    const location =
-        locationInput.value.trim();
-
-
-    // Check empty location
-
-    if (location === "") {
-
-        showError(
-            "Please enter a location."
-        );
-
-        return;
-    }
-
-
-    // Show loading
-
-    loading.style.display = "block";
-
-    errorMessage.style.display = "none";
-
-    weatherSection.style.display = "none";
-
-
-    try {
-
-        // Create API request
-
-        const url =
-            `${API_URL}?location=${encodeURIComponent(location)}`;
-
-
-        // Call API Gateway
-
-        const response =
-            await fetch(url);
-
-
-        // Check response
-
-        if (!response.ok) {
-
-            throw new Error(
-                "Unable to fetch weather data."
-            );
-
-        }
-
-
-        // Convert response to JSON
-
-        const result =
-            await response.json();
-
-
-        console.log(
-            "Weather response:",
-            result
-        );
-
-
-        // Check Lambda response
-
-        let weatherData;
-
-
-        /*
-        Lambda returns:
-
-        {
-            statusCode: 200,
-            body: "..."
-        }
-
-        API Gateway may return the body
-        directly or as a string.
-
-        */
-
-        if (result.body) {
-
-            if (typeof result.body === "string") {
-
-                weatherData =
-                    JSON.parse(result.body);
-
-            } else {
-
-                weatherData =
-                    result.body;
-
-            }
-
-        } else {
-
-            weatherData =
-                result;
-
-        }
-
-
-        // Display Weather
-
-        displayWeather(
-            weatherData
-        );
-
-
-    } catch (error) {
-
-        console.error(error);
-
-
-        showError(
-            "Could not get weather data. Please check the location and try again."
-        );
-
-    }
-
-
-    // Hide loading
-
-    loading.style.display = "none";
-}
-
-
-// Display Weather
-
-function displayWeather(data) {
-
-    const location =
-        data.location;
-
-    const weather =
-        data.weather;
-
-
-    // Location
-
-    document.getElementById(
-        "cityName"
-    ).textContent =
-        location.city;
-
-
-    document.getElementById(
-        "countryName"
-    ).textContent =
-        location.country;
-
-
-    // Temperature
-
-    document.getElementById(
-        "temperature"
-    ).textContent =
-        formatValue(
-            weather.temperature
-        );
-
-
-    // Feels like
-
-    document.getElementById(
-        "feelsLike"
-    ).textContent =
-        formatValue(
-            weather.feels_like
-        );
-
-
-    // Humidity
-
-    document.getElementById(
-        "humidity"
-    ).textContent =
-        formatValue(
-            weather.humidity
-        );
-
-
-    // Rain
-
-    document.getElementById(
-        "rain"
-    ).textContent =
-        formatValue(
-            weather.rain
-        );
-
-
-    // Snowfall
-
-    document.getElementById(
-        "snowfall"
-    ).textContent =
-        formatValue(
-            weather.snowfall
-        );
-
-
-    // Pressure
-
-    document.getElementById(
-        "pressure"
-    ).textContent =
-        formatValue(
-            weather.sea_level_pressure
-        );
-
-
-    // Total cloud
-
-    document.getElementById(
-        "cloudTotal"
-    ).textContent =
-        formatValue(
-            weather.cloud_cover_total
-        );
-
-
-    // Low cloud
-
-    document.getElementById(
-        "cloudLow"
-    ).textContent =
-        formatValue(
-            weather.cloud_cover_low
-        );
-
-
-    // Mid cloud
-
-    document.getElementById(
-        "cloudMid"
-    ).textContent =
-        formatValue(
-            weather.cloud_cover_mid
-        );
-
-
-    // High cloud
-
-    document.getElementById(
-        "cloudHigh"
-    ).textContent =
-        formatValue(
-            weather.cloud_cover_high
-        );
-
-
-    // Visibility
-
-    const visibilityKm =
-        weather.visibility != null
-            ? weather.visibility / 1000
-            : null;
-
-
-    document.getElementById(
-        "visibility"
-    ).textContent =
-        formatValue(
-            visibilityKm
-        );
-
-
-    // Wind speed 10m
-
-    document.getElementById(
-        "windSpeed10"
-    ).textContent =
-        formatValue(
-            weather.wind_speed_10m
-        );
-
-
-    // Wind direction 10m
-
-    document.getElementById(
-        "windDirection10"
-    ).textContent =
-        formatValue(
-            weather.wind_direction_10m
-        );
-
-
-    // Wind speed 180m
-
-    document.getElementById(
-        "windSpeed180"
-    ).textContent =
-        formatValue(
-            weather.wind_speed_180m
-        );
-
-
-    // Wind direction 180m
-
-    document.getElementById(
-        "windDirection180"
-    ).textContent =
-        formatValue(
-            weather.wind_direction_180m
-        );
-
-
-    // Show weather section
-
-    weatherSection.style.display =
-        "block";
-}
-
-
-// Format Values
-
-function formatValue(value) {
-
-    if (
-        value === null ||
-        value === undefined
-    ) {
-
+    if (value === null || value === undefined || value === "") {
         return "--";
-
     }
-
-
-    if (
-        typeof value === "number"
-    ) {
-
-        return value.toFixed(1);
-
-    }
-
 
     return value;
 }
 
 
-// Show Error
+// DISPLAY WEATHER DATA
+
+function displayWeather(data) {
+
+    const location = data.location;
+    const weather = data.weather;
+
+    // Location
+    document.getElementById("cityName").textContent =
+        displayValue(location.city);
+
+    document.getElementById("countryName").textContent =
+        displayValue(location.country);
+
+
+    // Main Weather
+    document.getElementById("temperature").textContent =
+        displayValue(weather.temperature);
+
+    document.getElementById("feelsLike").textContent =
+        displayValue(weather.feels_like);
+
+
+    // Weather Cards
+    document.getElementById("humidity").textContent =
+        displayValue(weather.humidity);
+
+    document.getElementById("rain").textContent =
+        displayValue(weather.rain);
+
+    document.getElementById("snowfall").textContent = "--";
+
+    document.getElementById("pressure").textContent =
+        displayValue(weather.pressure);
+
+    document.getElementById("cloudTotal").textContent =
+        displayValue(weather.cloud_cover);
+
+    document.getElementById("visibility").textContent =
+        displayValue(weather.visibility);
+
+
+    // Wind Information
+    document.getElementById("windSpeed10").textContent =
+        displayValue(weather.wind_speed_10m);
+
+    document.getElementById("windDirection10").textContent =
+        displayValue(weather.wind_direction_10m);
+
+
+    // Additional Information
+    conditionElement.textContent =
+        data.condition || "";
+
+    updatedElement.textContent =
+        data.last_updated
+            ? "Last updated: " + data.last_updated
+            : "";
+
+
+    // Show Weather Section
+    weatherSection.style.display = "";
+}
+
+
+
+// FETCH WEATHER DATA
+async function getWeather() {
+
+    const city = locationInput.value.trim();
+
+    if (!city) {
+        showError("Please enter a city name.");
+        locationInput.focus();
+        return;
+    }
+
+    loading.style.display = "";
+    errorMessage.style.display = "none";
+
+    weatherButton.disabled = true;
+    weatherButton.textContent = "Loading...";
+
+    try {
+
+        // Create request URL
+        const requestURL =
+            `${API_URL}?location=${encodeURIComponent(city)}`;
+
+        // Fetch data from API Gateway
+        const response = await fetch(requestURL, {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        // Read JSON response
+        const data = await response.json();
+
+        // Check errors
+        if (!response.ok || data.error) {
+            throw new Error(
+                data.error || "Unable to fetch weather data."
+            );
+        }
+
+        // Validate response
+        if (!data.location || !data.weather) {
+            throw new Error("Invalid weather data received.");
+        }
+
+        // Display weather
+        displayWeather(data);
+
+    }
+
+    catch (error) {
+
+        console.error("Weather Error:", error);
+
+        showError(error.message);
+
+    }
+
+    finally {
+
+        loading.style.display = "none";
+
+        weatherButton.disabled = false;
+        weatherButton.textContent = "🔍 Get Weather";
+    }
+}
+
+
+// ERROR MESSAGE
 
 function showError(message) {
 
-    errorMessage.textContent =
-        message;
+    errorMessage.textContent = message;
+    errorMessage.style.display = "";
 
-    errorMessage.style.display =
-        "block";
-
-    loading.style.display =
-        "none";
-
-    weatherSection.style.display =
-        "none";
 }
+
+
+
+// BUTTON EVENT
+weatherButton.addEventListener("click", getWeather);
+
+
+
+// ENTER KEY EVENT
+locationInput.addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+        getWeather();
+    }
+
+});
+
